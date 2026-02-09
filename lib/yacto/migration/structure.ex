@@ -226,12 +226,23 @@ defimpl Inspect, for: Yacto.Migration.Structure do
       # マップをソートするオプションを付ける（Elixir 1.14 以上）
       opts = put_in(opts.custom_options[:sort_maps], true)
 
-      apply(Inspect.Map, :inspect, [
+      # Elixir 1.19.0 以降: Inspect.Map.inspect_as_struct/4 を使用、結果は {doc, opts}
+      # Elixir 1.18.4 まで: Inspect.Map.inspect/4 を使用、結果は doc
+      function_name =
+        if function_exported?(Inspect.Map, :inspect, 4),
+          do: :inspect,
+          else: :inspect_as_struct
+
+      apply(Inspect.Map, function_name, [
         value,
         Inspect.Atom.inspect(Yacto.Migration.Structure, opts),
         infos,
         opts
       ])
+      |> case do
+        {doc, _opts} -> doc
+        doc -> doc
+      end
     end
   end
 end
