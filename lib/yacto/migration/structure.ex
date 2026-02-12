@@ -191,7 +191,7 @@ defmodule Yacto.Migration.Structure do
 
   def to_string(value) do
     value
-    |> Inspect.Yacto.Migration.Structure.inspect(%Inspect.Opts{})
+    |> Inspect.Yacto.Migration.Structure.inspect(%Inspect.Opts{limit: :infinity})
     |> Inspect.Algebra.format(:infinity)
     |> IO.iodata_to_binary()
   end
