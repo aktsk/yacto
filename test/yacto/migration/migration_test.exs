@@ -141,7 +141,9 @@ defmodule Yacto.Migration.MigrationTest do
         Yacto.MigrationTest.DropFieldWithIndex2
       ])
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Mix.Task.rerun("yacto.gen.migration", [
         "--prefix",
@@ -200,7 +202,9 @@ defmodule Yacto.Migration.MigrationTest do
         Yacto.MigrationTest.DropFieldWithIndex2
       ])
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Mix.Task.rerun("yacto.gen.migration", ["--prefix", "Yacto.MigrationTest"])
 
@@ -227,7 +231,9 @@ defmodule Yacto.Migration.MigrationTest do
         Yacto.MigrationTest.DropFieldWithIndex2
       ])
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Mix.Task.rerun("yacto.gen.migration", ["--prefix", "Yacto.MigrationTest"])
 
@@ -256,7 +262,9 @@ defmodule Yacto.Migration.MigrationTest do
         Yacto.MigrationTest.DropFieldWithIndex2
       ])
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Mix.Task.rerun("yacto.gen.migration", ["--prefix", "Yacto.MigrationTest"])
       Mix.Task.rerun("yacto.migrate", ["--app", "yacto", "--migration-dir", migration_dir])
@@ -287,7 +295,9 @@ defmodule Yacto.Migration.MigrationTest do
     test "フィールドの削除とインデックスの削除が同時に行われた場合に正しくマイグレーションできる" do
       migration_dir = Yacto.Migration.Util.get_migration_dir_for_gen()
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Application.put_env(:yacto, :ignore_migration_schemas, [
         Yacto.MigrationTest.Player2,
@@ -331,7 +341,9 @@ defmodule Yacto.Migration.MigrationTest do
     test "マイグレートでテーブルの削除ができる" do
       migration_dir = Yacto.Migration.Util.get_migration_dir_for_gen()
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Application.put_env(:yacto, :ignore_migration_schemas, [
         Yacto.MigrationTest.Player2,
@@ -381,7 +393,9 @@ defmodule Yacto.Migration.MigrationTest do
       migration_dir = Yacto.Migration.Util.get_migration_dir_for_gen()
       _ = File.rm_rf(migration_dir)
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Application.put_env(:yacto, :ignore_migration_schemas, [
         Yacto.MigrationTest.Player2,
@@ -403,7 +417,9 @@ defmodule Yacto.Migration.MigrationTest do
       migration_dir = Yacto.Migration.Util.get_migration_dir_for_gen()
       _ = File.rm_rf(migration_dir)
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Application.put_env(:yacto, :ignore_migration_schemas, [
         Yacto.MigrationTest.Player2,
@@ -894,6 +910,5 @@ defmodule Yacto.Migration.MigrationTest do
 
       assert @virtualfield == migrate
     end
-
   end
 end
