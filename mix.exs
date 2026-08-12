@@ -8,7 +8,7 @@ defmodule Yacto.Mixfile do
     [
       app: :yacto,
       version: @version,
-      elixir: "~> 1.11",
+      elixir: "~> 1.19",
       elixirc_paths: elixirc_paths(Mix.env()),
       elixirc_options: [all_warnings: true, warnings_as_errors: true],
       start_permanent: Mix.env() == :prod,
@@ -32,12 +32,11 @@ defmodule Yacto.Mixfile do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:ecto_sql, "~> 3.11"},
+      {:ecto_sql, "~> 3.14"},
       {:ex_doc, ">= 0.0.0", only: :dev, runtime: false},
-      {:myxql, "~> 0.6.4"},
+      {:myxql, "~> 0.9.0"},
       {:elixir_uuid, "~> 1.2"},
-      {:memoize, "~> 1.4"},
-      {:power_assert, "~> 0.3.0", only: :test}
+      {:memoize, "~> 1.4"}
     ]
   end
 
