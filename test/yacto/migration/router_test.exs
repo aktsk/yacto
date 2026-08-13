@@ -1,5 +1,5 @@
 defmodule Yacto.Migration.RouterTest do
-  use PowerAssert
+  use ExUnit.Case
 
   defmodule Item do
     use Yacto.Schema

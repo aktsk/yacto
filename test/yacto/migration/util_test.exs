@@ -1,5 +1,5 @@
 defmodule Yacto.Migration.UtilTest do
-  use PowerAssert
+  use ExUnit.Case
 
   test "マイグレーションディレクトリの確認" do
     expected = Path.join([File.cwd!(), "_build", "test", "lib", "yacto", "priv", "migrations"])
@@ -10,7 +10,6 @@ defmodule Yacto.Migration.UtilTest do
   end
 
   test "get_all_schema で全てのスキーマを取得できるか" do
-    require Yacto.Migration.SchemaMigration
     assert Yacto.Migration.SchemaMigration in Yacto.Migration.Util.get_all_schema(:yacto)
 
     # prefix を付けて確認

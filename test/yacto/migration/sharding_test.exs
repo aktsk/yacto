@@ -34,15 +34,15 @@ defmodule Yacto.Migration.ShardingTest do
          ]}
       end
 
+    for {repo, config} <- [default_config] ++ player_configs do
+      _ = repo.__adapter__().storage_down(config)
+      :ok = repo.__adapter__().storage_up(config)
+    end
+
     {:ok, _} = ExUnit.Callbacks.start_supervised(default_config)
 
     for config <- player_configs do
       {:ok, _} = ExUnit.Callbacks.start_supervised(config)
-    end
-
-    for {repo, config} <- [default_config] ++ player_configs do
-      _ = repo.__adapter__().storage_down(config)
-      :ok = repo.__adapter__().storage_up(config)
     end
 
     Application.put_env(:yacto, :databases, @databases)

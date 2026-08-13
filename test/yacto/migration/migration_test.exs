@@ -1,7 +1,33 @@
 defmodule Yacto.Migration.MigrationTest do
-  use PowerAssert
+  use ExUnit.Case
 
   require Ecto.Query
+
+  defp compile_migration!(source) when is_binary(source) do
+    source
+    |> extract_migration_module!()
+    |> unload_module_if_loaded()
+
+    [{mod, _}] = Code.compile_string(source)
+    mod
+  end
+
+  defp extract_migration_module!(source) do
+    case Regex.run(~r/^\s*defmodule\s+([A-Za-z0-9_.]+)\s+do/m, source, capture: :all_but_first) do
+      [module_name] ->
+        Module.concat([module_name])
+
+      _ ->
+        raise ArgumentError, "Could not extract migration module name from source"
+    end
+  end
+
+  defp unload_module_if_loaded(mod) do
+    if Code.ensure_loaded?(mod) do
+      :code.purge(mod)
+      :code.delete(mod)
+    end
+  end
 
   describe "DB のセットアップが必要なテスト" do
     @databases %{
@@ -29,9 +55,6 @@ defmodule Yacto.Migration.MigrationTest do
         port: 3306
       ]
 
-      {:ok, _} = ExUnit.Callbacks.start_supervised({Yacto.MigrationTest.Repo0, repo0_config})
-      {:ok, _} = ExUnit.Callbacks.start_supervised({Yacto.MigrationTest.Repo1, repo1_config})
-
       for {repo, config} <- [
             {Yacto.MigrationTest.Repo0, repo0_config},
             {Yacto.MigrationTest.Repo1, repo1_config}
@@ -39,6 +62,9 @@ defmodule Yacto.Migration.MigrationTest do
         _ = repo.__adapter__().storage_down(config)
         :ok = repo.__adapter__().storage_up(config)
       end
+
+      {:ok, _} = ExUnit.Callbacks.start_supervised({Yacto.MigrationTest.Repo0, repo0_config})
+      {:ok, _} = ExUnit.Callbacks.start_supervised({Yacto.MigrationTest.Repo1, repo1_config})
 
       _ = File.rm_rf(Yacto.Migration.Util.get_migration_dir(:yacto))
       _ = File.rm_rf(Yacto.Migration.Util.get_migration_dir_for_gen())
@@ -96,8 +122,7 @@ defmodule Yacto.Migration.MigrationTest do
           db_opts: [databases: @databases]
         )
 
-        [{mod, _}] = Code.compile_string(migrate)
-        mod
+        compile_migration!(migrate)
       end)
 
       # Yacto.MigrationTest.Player3 のテーブルが作られているはずなので、
@@ -141,7 +166,9 @@ defmodule Yacto.Migration.MigrationTest do
         Yacto.MigrationTest.DropFieldWithIndex2
       ])
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Mix.Task.rerun("yacto.gen.migration", [
         "--prefix",
@@ -200,7 +227,9 @@ defmodule Yacto.Migration.MigrationTest do
         Yacto.MigrationTest.DropFieldWithIndex2
       ])
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Mix.Task.rerun("yacto.gen.migration", ["--prefix", "Yacto.MigrationTest"])
 
@@ -227,7 +256,9 @@ defmodule Yacto.Migration.MigrationTest do
         Yacto.MigrationTest.DropFieldWithIndex2
       ])
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Mix.Task.rerun("yacto.gen.migration", ["--prefix", "Yacto.MigrationTest"])
 
@@ -256,7 +287,9 @@ defmodule Yacto.Migration.MigrationTest do
         Yacto.MigrationTest.DropFieldWithIndex2
       ])
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Mix.Task.rerun("yacto.gen.migration", ["--prefix", "Yacto.MigrationTest"])
       Mix.Task.rerun("yacto.migrate", ["--app", "yacto", "--migration-dir", migration_dir])
@@ -287,7 +320,9 @@ defmodule Yacto.Migration.MigrationTest do
     test "フィールドの削除とインデックスの削除が同時に行われた場合に正しくマイグレーションできる" do
       migration_dir = Yacto.Migration.Util.get_migration_dir_for_gen()
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Application.put_env(:yacto, :ignore_migration_schemas, [
         Yacto.MigrationTest.Player2,
@@ -331,7 +366,9 @@ defmodule Yacto.Migration.MigrationTest do
     test "マイグレートでテーブルの削除ができる" do
       migration_dir = Yacto.Migration.Util.get_migration_dir_for_gen()
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Application.put_env(:yacto, :ignore_migration_schemas, [
         Yacto.MigrationTest.Player2,
@@ -381,7 +418,9 @@ defmodule Yacto.Migration.MigrationTest do
       migration_dir = Yacto.Migration.Util.get_migration_dir_for_gen()
       _ = File.rm_rf(migration_dir)
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Application.put_env(:yacto, :ignore_migration_schemas, [
         Yacto.MigrationTest.Player2,
@@ -403,7 +442,9 @@ defmodule Yacto.Migration.MigrationTest do
       migration_dir = Yacto.Migration.Util.get_migration_dir_for_gen()
       _ = File.rm_rf(migration_dir)
 
-      ExUnit.Callbacks.on_exit(fn -> Application.delete_env(:yacto, :ignore_migration_schemas) end)
+      ExUnit.Callbacks.on_exit(fn ->
+        Application.delete_env(:yacto, :ignore_migration_schemas)
+      end)
 
       Application.put_env(:yacto, :ignore_migration_schemas, [
         Yacto.MigrationTest.Player2,
@@ -590,21 +631,21 @@ defmodule Yacto.Migration.MigrationTest do
 
       assert @migrate1 == migrate1
 
-      [{mod1, _}] = Code.compile_string(migrate1)
+      mod1 = compile_migration!(migrate1)
 
       {:changed, migrate2, 1} =
         Yacto.Migration.GenMigration.generate(Yacto.MigrationTest.Player2, mod1)
 
       assert @migrate2 == migrate2
 
-      [{mod2, _}] = Code.compile_string(migrate2)
+      mod2 = compile_migration!(migrate2)
 
       {:changed, migrate3, 2} =
         Yacto.Migration.GenMigration.generate(Yacto.MigrationTest.Player3, mod2)
 
       assert @migrate3 == migrate3
 
-      [{mod3, _}] = Code.compile_string(migrate3)
+      mod3 = compile_migration!(migrate3)
       {:deleted, migrate4, 3} = Yacto.Migration.GenMigration.generate(nil, mod3)
       assert @migrate4 == migrate4
     end
@@ -757,13 +798,13 @@ defmodule Yacto.Migration.MigrationTest do
         port: 3306
       ]
 
-      {:ok, _} = ExUnit.Callbacks.start_supervised({repo0, repo0_config})
-
       _ = repo0.__adapter__().storage_down(repo0_config)
       :ok = repo0.__adapter__().storage_up(repo0_config)
+
+      {:ok, _} = ExUnit.Callbacks.start_supervised({repo0, repo0_config})
       Yacto.Migration.SchemaMigration.ensure_schema_migrations_table!(repo0)
 
-      [{mod1, _}] = Code.compile_string(@migrate1)
+      mod1 = compile_migration!(@migrate1)
 
       Yacto.Migration.Migrator.migrate(
         :yacto,
@@ -773,7 +814,7 @@ defmodule Yacto.Migration.MigrationTest do
         mod1
       )
 
-      [{mod2, _}] = Code.compile_string(@migrate2)
+      mod2 = compile_migration!(@migrate2)
 
       Yacto.Migration.Migrator.migrate(
         :yacto,
@@ -783,7 +824,7 @@ defmodule Yacto.Migration.MigrationTest do
         mod2
       )
 
-      [{mod3, _}] = Code.compile_string(@migrate3)
+      mod3 = compile_migration!(@migrate3)
 
       Yacto.Migration.Migrator.migrate(
         :yacto,
@@ -793,7 +834,7 @@ defmodule Yacto.Migration.MigrationTest do
         mod3
       )
 
-      [{mod4, _}] = Code.compile_string(@migrate4)
+      mod4 = compile_migration!(@migrate4)
 
       Yacto.Migration.Migrator.migrate(
         :yacto,
@@ -803,7 +844,7 @@ defmodule Yacto.Migration.MigrationTest do
         mod4
       )
 
-      [{mod5, _}] = Code.compile_string(@migrate5)
+      mod5 = compile_migration!(@migrate5)
 
       Yacto.Migration.Migrator.migrate(
         :yacto,
@@ -813,7 +854,7 @@ defmodule Yacto.Migration.MigrationTest do
         mod5
       )
 
-      [{mod6, _}] = Code.compile_string(@migrate6)
+      mod6 = compile_migration!(@migrate6)
 
       Yacto.Migration.Migrator.migrate(
         :yacto,
@@ -823,7 +864,7 @@ defmodule Yacto.Migration.MigrationTest do
         mod6
       )
 
-      [{mod7, _}] = Code.compile_string(@migrate7)
+      mod7 = compile_migration!(@migrate7)
 
       Yacto.Migration.Migrator.migrate(
         :yacto,
@@ -833,7 +874,7 @@ defmodule Yacto.Migration.MigrationTest do
         mod7
       )
 
-      [{mod8, _}] = Code.compile_string(@migrate8)
+      mod8 = compile_migration!(@migrate8)
 
       Yacto.Migration.Migrator.migrate(
         :yacto,
@@ -894,6 +935,5 @@ defmodule Yacto.Migration.MigrationTest do
 
       assert @virtualfield == migrate
     end
-
   end
 end

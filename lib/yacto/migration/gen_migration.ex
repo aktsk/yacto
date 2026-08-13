@@ -1,6 +1,4 @@
 defmodule Yacto.Migration.GenMigration do
-  require Logger
-
   defp convert_fields(types, attrs) do
     # types:
     #   %{del: %{field: type},

@@ -1,5 +1,5 @@
 defmodule YactoTest do
-  use PowerAssert
+  use ExUnit.Case
 
   @databases %{
     default: %{module: Yacto.DB.Single, repo: Yacto.QueryTest.Repo.Default},

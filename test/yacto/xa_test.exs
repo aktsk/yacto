@@ -1,5 +1,6 @@
 defmodule Yacto.XATest do
-  use PowerAssert
+  use ExUnit.Case
+
   doctest Yacto.XA
   require Ecto.Query
 
@@ -38,7 +39,9 @@ defmodule Yacto.XATest do
 
   test "Multi Transaction without XA" do
     :result =
-      Yacto.XA.transaction([Yacto.XATest.Repo0, Yacto.XATest.Repo1], fn -> :result end, noxa: true)
+      Yacto.XA.transaction([Yacto.XATest.Repo0, Yacto.XATest.Repo1], fn -> :result end,
+        noxa: true
+      )
   end
 
   test "XA Transaction" do

@@ -32,6 +32,7 @@ defmodule Yacto.Migration.Migrator do
 
         if repo in repos do
           config = repo.config()
+
           {:ok, module} =
             Yacto.Migration.File.load_migration_module(migration_dir, migration_file)
 

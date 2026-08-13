@@ -216,6 +216,7 @@ defmodule Yacto.Migration.File do
           {:ok, module()} | {:error, any()}
   def load_migration_module(migration_dir, %__MODULE__{} = migration_file) do
     path = Path.join(migration_dir, migration_file.path)
+    unload_module_if_loaded(migration_module_name(migration_file))
 
     modules = Code.compile_file(path)
 
@@ -233,6 +234,17 @@ defmodule Yacto.Migration.File do
           {:ok, mod}
         end
       end
+    end
+  end
+
+  defp migration_module_name(%__MODULE__{} = migration_file) do
+    Module.concat([migration_file.schema_name, "Migration#{pad4(migration_file.version)}"])
+  end
+
+  defp unload_module_if_loaded(mod) do
+    if Code.ensure_loaded?(mod) do
+      :code.purge(mod)
+      :code.delete(mod)
     end
   end
 
