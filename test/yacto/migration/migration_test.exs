@@ -29,9 +29,6 @@ defmodule Yacto.Migration.MigrationTest do
         port: 3306
       ]
 
-      {:ok, _} = ExUnit.Callbacks.start_supervised({Yacto.MigrationTest.Repo0, repo0_config})
-      {:ok, _} = ExUnit.Callbacks.start_supervised({Yacto.MigrationTest.Repo1, repo1_config})
-
       for {repo, config} <- [
             {Yacto.MigrationTest.Repo0, repo0_config},
             {Yacto.MigrationTest.Repo1, repo1_config}
@@ -39,6 +36,9 @@ defmodule Yacto.Migration.MigrationTest do
         _ = repo.__adapter__().storage_down(config)
         :ok = repo.__adapter__().storage_up(config)
       end
+
+      {:ok, _} = ExUnit.Callbacks.start_supervised({Yacto.MigrationTest.Repo0, repo0_config})
+      {:ok, _} = ExUnit.Callbacks.start_supervised({Yacto.MigrationTest.Repo1, repo1_config})
 
       _ = File.rm_rf(Yacto.Migration.Util.get_migration_dir(:yacto))
       _ = File.rm_rf(Yacto.Migration.Util.get_migration_dir_for_gen())
@@ -773,10 +773,10 @@ defmodule Yacto.Migration.MigrationTest do
         port: 3306
       ]
 
-      {:ok, _} = ExUnit.Callbacks.start_supervised({repo0, repo0_config})
-
       _ = repo0.__adapter__().storage_down(repo0_config)
       :ok = repo0.__adapter__().storage_up(repo0_config)
+
+      {:ok, _} = ExUnit.Callbacks.start_supervised({repo0, repo0_config})
       Yacto.Migration.SchemaMigration.ensure_schema_migrations_table!(repo0)
 
       [{mod1, _}] = Code.compile_string(@migrate1)
