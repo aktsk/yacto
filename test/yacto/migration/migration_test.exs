@@ -1,5 +1,5 @@
 defmodule Yacto.Migration.MigrationTest do
-  use PowerAssert
+  use ExUnit.Case
 
   require Ecto.Query
 

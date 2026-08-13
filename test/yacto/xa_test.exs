@@ -1,5 +1,6 @@
 defmodule Yacto.XATest do
-  use PowerAssert
+  use ExUnit.Case
+
   doctest Yacto.XA
   require Ecto.Query
 

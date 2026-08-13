@@ -1,5 +1,5 @@
 defmodule Yacto.Migration.FileTest do
-  use PowerAssert
+  use ExUnit.Case
 
   @migration_dir "_migrations"
 

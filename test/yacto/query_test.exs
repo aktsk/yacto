@@ -1,5 +1,6 @@
 defmodule Yacto.QueryTest do
-  use PowerAssert
+  use ExUnit.Case
+
   require Ecto.Query
 
   setup_all do

@@ -1,5 +1,5 @@
 defmodule Yacto.Migration.SchemaTest do
-  use PowerAssert
+  use ExUnit.Case
 
   defmodule Schema do
     use Yacto.Schema, dbname: :default

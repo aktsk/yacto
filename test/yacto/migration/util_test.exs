@@ -1,5 +1,5 @@
 defmodule Yacto.Migration.UtilTest do
-  use PowerAssert
+  use ExUnit.Case
 
   test "マイグレーションディレクトリの確認" do
     expected = Path.join([File.cwd!(), "_build", "test", "lib", "yacto", "priv", "migrations"])
